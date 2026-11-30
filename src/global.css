@@ -1,0 +1,59 @@
+:root {
+  --font-display:
+    Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
+    Segoe UI Symbol, Noto Color Emoji;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  /* iPhone アプリと同じ San Francisco ＋ ヒラギノ角ゴを優先（無い環境は近い日本語フォント） */
+  --font-app:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+    'Segoe UI', 'Yu Gothic UI', 'Meiryo UI', Meiryo, 'Noto Sans JP', Roboto, sans-serif;
+}
+
+/* ---- ここから下は Web 版だけに効く見た目の調整 ---- */
+
+html,
+body {
+  background-color: #f2f4ef;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 文字は iPhone と同じフォントに（アイコン用の文字 aria-hidden は除く） */
+#root div:not([aria-hidden='true']),
+#root span:not([aria-hidden='true']),
+#root input,
+#root textarea {
+  font-family: var(--font-app);
+}
+
+/* 入力欄のフォーカス枠（ブラウザ既定の青枠）を消す */
+#root input:focus,
+#root textarea:focus {
+  outline: none;
+}
+
+/* アプリ本体はスマホと同じ幅（最大 430px）で中央に表示 */
+#root {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  background-color: #f2f4ef;
+}
+
+/* PC など幅の広い画面では、外側を少し暗くしてスマホの画面らしく見せる */
+@media (min-width: 500px) {
+  html,
+  body {
+    background-color: #dde3dc;
+  }
+  #root {
+    box-shadow: 0 0 0 1px rgba(27, 36, 32, 0.06), 0 12px 48px rgba(27, 36, 32, 0.12);
+  }
+}
