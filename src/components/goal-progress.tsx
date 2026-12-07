@@ -1,19 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/icon';
-import { Palette } from '@/constants/theme';
+import { FontSize, Palette, Radius, Space } from '@/constants/theme';
+import { textOn } from '@/lib/color';
 import { formatDuration } from '@/lib/date';
 import type { GoalProgress, Streak } from '@/lib/goals';
-
-/** 背景色に対して読みやすい文字色（明るい色には濃い文字） */
-function textOn(hex: string): string {
-  const h = hex.replace('#', '');
-  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h.slice(0, 6);
-  const n = parseInt(full, 16);
-  if (Number.isNaN(n)) return Palette.onPrimary;
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? Palette.text : Palette.onPrimary;
-}
 
 /** 「勉強 2時間10分 / 3時間（72%）」と進捗バー。達成したら「達成！」 */
 export function GoalProgressRow({ item }: { item: GoalProgress }) {
@@ -81,7 +72,7 @@ export function StreakSummary({ streak }: { streak: Streak }) {
       <View style={styles.flame}>
         <Icon name="flame.fill" size={22} color={Palette.accent} fallback="🔥" />
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, gap: Space.xxs }}>
         {days > 0 ? (
           <Text style={styles.streakMain}>
             <Text style={styles.streakNum}>{days}</Text>日連続で記録中
@@ -98,36 +89,36 @@ export function StreakSummary({ streak }: { streak: Streak }) {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 6 },
-  row: { gap: 6, borderRadius: 12, padding: 8, marginHorizontal: -8 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  list: { gap: Space.sm },
+  row: { gap: Space.sm, borderRadius: Radius.md, padding: Space.sm, marginHorizontal: -8 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  name: { flex: 1, fontSize: 14, fontWeight: '700', color: Palette.text },
+  name: { flex: 1, fontSize: FontSize.callout, fontWeight: '700', color: Palette.text },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
+    gap: Space.xs,
+    paddingHorizontal: Space.sm,
+    paddingVertical: Space.xxs,
+    borderRadius: Radius.pill,
   },
-  badgeText: { fontSize: 11, fontWeight: '800' },
-  value: { fontSize: 14, fontWeight: '800', color: Palette.text },
-  goal: { fontSize: 13, fontWeight: '600', color: Palette.textSub },
-  percent: { fontSize: 12, fontWeight: '600', color: Palette.textSub },
+  badgeText: { fontSize: FontSize.micro, fontWeight: '800' },
+  value: { fontSize: FontSize.callout, fontWeight: '800', color: Palette.text },
+  goal: { fontSize: FontSize.footnote, fontWeight: '600', color: Palette.textSub },
+  percent: { fontSize: FontSize.caption, fontWeight: '600', color: Palette.textSub },
   track: { height: 10, borderRadius: 5, backgroundColor: Palette.surfaceMuted, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 5 },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   flame: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FBF1DC',
+    backgroundColor: Palette.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  streakMain: { fontSize: 15, fontWeight: '800', color: Palette.text },
-  streakNum: { fontSize: 24, fontWeight: '800', color: Palette.primary },
-  streakSub: { fontSize: 12, color: Palette.textSub },
+  streakMain: { fontSize: FontSize.body, fontWeight: '800', color: Palette.text },
+  streakNum: { fontSize: FontSize.title2, fontWeight: '800', color: Palette.primary },
+  streakSub: { fontSize: FontSize.caption, color: Palette.textSub },
   streakCall: { color: Palette.primary, fontWeight: '700' },
 });

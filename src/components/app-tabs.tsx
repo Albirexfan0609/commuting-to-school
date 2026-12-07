@@ -1,14 +1,16 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { Palette } from '@/constants/theme';
+import { ThemeColors, useScheme } from '@/constants/theme';
 
 export default function AppTabs() {
+  // ネイティブのタブには、今のモードの実際の色を渡す
+  const c = ThemeColors[useScheme()];
   return (
     <NativeTabs
-      tintColor={Palette.primary}
-      backgroundColor={Palette.surface}
-      indicatorColor={Palette.primarySoft}
-      labelStyle={{ selected: { color: Palette.primary } }}>
+      tintColor={c.primary}
+      backgroundColor={c.surface}
+      indicatorColor={c.primarySoft}
+      labelStyle={{ selected: { color: c.primary } }}>
       <NativeTabs.Trigger name="(record)">
         <NativeTabs.Trigger.Label>記録</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="timer" md="timer" />

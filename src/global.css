@@ -13,10 +13,12 @@
 }
 
 /* ---- ここから下は Web 版だけに効く見た目の調整 ---- */
+/* 色（--c-*）は constants/colors.ts から自動で入る（常に明るい配色） */
 
 html,
 body {
-  background-color: #f2f4ef;
+  background-color: var(--c-bg);
+  color: var(--c-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
@@ -44,16 +46,16 @@ body {
   margin: 0 auto;
   position: relative;
   overflow: hidden;
-  background-color: #f2f4ef;
+  background-color: var(--c-bg);
 }
 
 /* PC など幅の広い画面では、外側を少し暗くしてスマホの画面らしく見せる */
 @media (min-width: 500px) {
   html,
   body {
-    background-color: #dde3dc;
+    background-color: var(--c-backdrop);
   }
   #root {
-    box-shadow: 0 0 0 1px rgba(27, 36, 32, 0.06), 0 12px 48px rgba(27, 36, 32, 0.12);
+    box-shadow: 0 0 0 1px var(--c-border), 0 12px 48px rgba(0, 0, 0, 0.25);
   }
 }

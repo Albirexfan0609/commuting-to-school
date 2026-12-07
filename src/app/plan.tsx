@@ -1,12 +1,12 @@
-import { router } from 'expo-router';
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Button, IconButton } from '@/components/buttons';
+import { Button } from '@/components/buttons';
 import { StreakSettings, WeeklyGoalSettings } from '@/components/goal-settings';
 import { Card, FieldLabel, Note, Page, SectionTitle } from '@/components/page';
 import { Switch } from '@/components/switch';
-import { Palette } from '@/constants/theme';
+import { FontSize, Palette, Space } from '@/constants/theme';
 import { showAlert } from '@/lib/confirm';
 import { addDays, formatMonthDay, todayKey } from '@/lib/date';
 
@@ -30,25 +30,29 @@ export default function PlanScreen() {
       eyebrow="明日の自分にひとこと"
       title="明日のプラン"
       right={
-        <IconButton
-          icon="square.grid.2x2"
-          fallback="▦"
-          label="カテゴリー編集"
-          onPress={() => router.navigate('/categories')}
+        <Image
+          source={require('@/assets/images/character-plan.png')}
+          style={styles.character}
+          contentFit="contain"
+          accessible={false}
+          pointerEvents="none"
         />
       }
       footer={<Button label="プランと通知を保存" onPress={save} disabled={!content.trim()} />}>
       <Card muted style={styles.tomorrow}>
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={styles.kickerRow}>
           <Text style={styles.kicker}>TOMORROW</Text>
-          <Text style={styles.tomorrowTitle}>{formatMonthDay(targetDate)}の登校</Text>
+          <Text style={styles.kickerSub}>明日の登校</Text>
         </View>
-        <Text style={styles.kickerSub}>あと1日</Text>
+        {/* 日付は横幅いっぱいを使って大きく表示する */}
+        <Text style={styles.tomorrowTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          {formatMonthDay(targetDate)}
+        </Text>
       </Card>
 
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: Space.sm }}>
         <FieldLabel>明日やること</FieldLabel>
-        <Card style={{ gap: 4 }}>
+        <Card style={{ gap: Space.xs }}>
           <TextInput
             value={content}
             onChangeText={setContent}
@@ -66,14 +70,14 @@ export default function PlanScreen() {
 
       <Card>
         <View style={styles.switchRow}>
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flex: 1, gap: Space.xxs }}>
             <Text style={styles.cardTitle}>通知でお知らせ</Text>
             <Text style={styles.sub}>明日のこの時間に通知します</Text>
           </View>
           <Switch
             value={enabled}
             onValueChange={setEnabled}
-            trackColor={{ true: Palette.primary, false: Palette.surfaceMuted }}
+            trackColor={{ true: Palette.primary, false: Palette.border }}
           />
         </View>
         <View style={styles.divider} />
@@ -82,14 +86,14 @@ export default function PlanScreen() {
           <Text style={styles.time}>
             {hour} : {minute}
           </Text>
-          <Pressable hitSlop={12} disabled={!enabled}>
+          <Pressable hitSlop={16} disabled={!enabled}>
             <Text style={styles.link}>変更</Text>
           </Pressable>
         </View>
       </Card>
 
       {enabled && (
-        <Card muted style={{ gap: 4 }}>
+        <Card muted style={{ gap: Space.xs }}>
           <View style={styles.previewHeader}>
             <Text style={styles.previewApp}>通学ノート</Text>
             <Text style={styles.sub}>明日 {Number(hour)}:{minute}</Text>
@@ -120,20 +124,29 @@ export default function PlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  tomorrow: { flexDirection: 'row', alignItems: 'center' },
-  kicker: { fontSize: 11, fontWeight: '800', color: Palette.primary, letterSpacing: 1 },
-  kickerSub: { fontSize: 12, fontWeight: '700', color: Palette.primary },
-  tomorrowTitle: { fontSize: 20, fontWeight: '800', color: Palette.text },
-  input: { fontSize: 18, fontWeight: '700', color: Palette.text, minHeight: 56, padding: 0 },
-  counter: { fontSize: 11, color: Palette.textFaint, textAlign: 'right' },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  cardTitle: { fontSize: 15, fontWeight: '800', color: Palette.text },
-  sub: { fontSize: 12, color: Palette.textSub },
+  // 426x512 の透過PNG。記録・振り返り・履歴・カテゴリーと同じ高さ112・同じ位置（見出しの高さは変えない）
+  character: { width: 93, height: 112, marginTop: -16, marginBottom: -46 },
+  // 横幅いっぱいのカードなので、キャラクターの下端（見出しから 46 はみ出す）と重ならないよう下げる（振り返りと同じ 30）
+  tomorrow: { gap: Space.xs, marginTop: 30 },
+  kickerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  kicker: { fontSize: FontSize.micro, fontWeight: '800', color: Palette.primary, letterSpacing: 1 },
+  kickerSub: { fontSize: FontSize.caption, fontWeight: '700', color: Palette.primary },
+  tomorrowTitle: {
+    fontSize: FontSize.title3,
+    fontWeight: '800',
+    color: Palette.text,
+    fontVariant: ['tabular-nums'],
+  },
+  input: { fontSize: FontSize.headline, fontWeight: '700', color: Palette.text, minHeight: 56, padding: 0 },
+  counter: { fontSize: FontSize.micro, color: Palette.textFaint, textAlign: 'right' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 44 },
+  cardTitle: { fontSize: FontSize.body, fontWeight: '800', color: Palette.text },
+  sub: { fontSize: FontSize.caption, color: Palette.textSub },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: Palette.border },
-  time: { fontSize: 32, fontWeight: '800', color: Palette.text, fontVariant: ['tabular-nums'] },
-  link: { fontSize: 13, fontWeight: '700', color: Palette.primary },
+  time: { fontSize: FontSize.display, fontWeight: '800', color: Palette.text, fontVariant: ['tabular-nums'] },
+  link: { fontSize: FontSize.footnote, fontWeight: '700', color: Palette.primary },
   previewHeader: { flexDirection: 'row', justifyContent: 'space-between' },
-  previewApp: { fontSize: 12, fontWeight: '800', color: Palette.primary },
-  section: { gap: 12, marginTop: 8 },
-  sectionLead: { fontSize: 12, color: Palette.textSub, marginTop: -4 },
+  previewApp: { fontSize: FontSize.caption, fontWeight: '800', color: Palette.primary },
+  section: { gap: Space.md, marginTop: Space.sm },
+  sectionLead: { fontSize: FontSize.caption, color: Palette.textSub, marginTop: -4 },
 });

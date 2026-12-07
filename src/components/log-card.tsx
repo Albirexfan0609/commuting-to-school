@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Palette } from '@/constants/theme';
+import { FontSize, Palette, Radius, Space } from '@/constants/theme';
 import { findCategory } from '@/lib/categories';
 import { formatDuration } from '@/lib/date';
 import { DIRECTION_LABEL, type Category, type CommuteLog, type Direction } from '@/lib/types';
@@ -49,7 +49,7 @@ export function TodayLogRow({
       }}
       style={({ pressed }) => [styles.todayRow, pressed && { opacity: 0.6 }]}>
       <View style={[styles.accent, { backgroundColor: category.color }]} />
-      <View style={{ flex: 1, gap: 4 }}>
+      <View style={{ flex: 1, gap: Space.xs }}>
         <Text style={styles.todayTitle}>
           {DIRECTION_LABEL[log.direction]} ・ {category.name}
         </Text>
@@ -106,18 +106,18 @@ export function HistoryLogRow({
 }
 
 const styles = StyleSheet.create({
-  badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  badgeText: { fontSize: 12, fontWeight: '700' },
-  todayRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  badge: { alignSelf: 'flex-start', paddingHorizontal: Space.md, paddingVertical: Space.xs, borderRadius: Radius.sm },
+  badgeText: { fontSize: FontSize.caption, fontWeight: '700' },
+  todayRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   accent: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
-  todayTitle: { fontSize: 15, fontWeight: '700', color: Palette.text },
-  sub: { fontSize: 12, color: Palette.textSub },
-  minutes: { fontSize: 22, fontWeight: '800', color: Palette.text },
-  unit: { fontSize: 14, fontWeight: '700' },
-  historyRow: { paddingHorizontal: 16, paddingVertical: 14, gap: 6, minHeight: 56 },
-  historyTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  historyTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: Palette.text },
-  historyDuration: { fontSize: 16, fontWeight: '800', color: Palette.text },
+  todayTitle: { fontSize: FontSize.body, fontWeight: '700', color: Palette.text },
+  sub: { fontSize: FontSize.caption, color: Palette.textSub },
+  minutes: { fontSize: FontSize.title2, fontWeight: '800', color: Palette.text },
+  unit: { fontSize: FontSize.callout, fontWeight: '700' },
+  historyRow: { paddingHorizontal: Space.lg, paddingVertical: Space.lg, gap: Space.sm, minHeight: 56 },
+  historyTop: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  historyTitle: { flex: 1, fontSize: FontSize.body, fontWeight: '700', color: Palette.text },
+  historyDuration: { fontSize: FontSize.body, fontWeight: '800', color: Palette.text },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  memo: { fontSize: 13, color: Palette.text, lineHeight: 19 },
+  memo: { fontSize: FontSize.footnote, color: Palette.text, lineHeight: 20 },
 });

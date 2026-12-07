@@ -1,11 +1,12 @@
 import type { Href } from 'expo-router';
 import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FitText } from '@/components/fit-text';
 import { Icon } from '@/components/icon';
-import { Palette } from '@/constants/theme';
+import { FontSize, Palette, Radius, Space } from '@/constants/theme';
 
 type IconName = ComponentProps<typeof Icon>['name'];
 
@@ -53,11 +54,14 @@ function TabButton({
       <View style={[styles.indicator, isFocused && styles.indicatorActive]}>
         <Icon name={icon} size={22} color={color} />
       </View>
-      <Text
-        numberOfLines={1}
+      {/* 5 つ並んでも「カテゴ…」と切れないよう、入りきらないときだけ文字を小さくする */}
+      <FitText
+        fontSize={FontSize.micro}
+        minFontSize={9}
+        containerStyle={styles.labelBox}
         style={[styles.label, { color }, isFocused && styles.labelActive]}>
-        {children}
-      </Text>
+        {children as string}
+      </FitText>
     </Pressable>
   );
 }
@@ -70,26 +74,27 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Palette.border,
-    paddingTop: 6,
-    paddingHorizontal: 4,
+    paddingTop: Space.sm,
+    paddingHorizontal: Space.xxs,
   },
   item: {
     flex: 1,
     minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: Space.xxs,
     cursor: 'pointer',
   },
   pressed: { opacity: 0.6 },
   indicator: {
     width: 56,
     height: 30,
-    borderRadius: 15,
+    borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   indicatorActive: { backgroundColor: Palette.primarySoft },
-  label: { fontSize: 11, fontWeight: '600' },
+  labelBox: { alignSelf: 'stretch', paddingHorizontal: 2 },
+  label: { fontWeight: '600', textAlign: 'center' },
   labelActive: { fontWeight: '700' },
 });

@@ -21,26 +21,20 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: 'record',
     target: 'record.start',
-    title: '通学スタート',
-    text: '行き／帰りとやったことを選ぶとタイマーが動きます\n計測中はやったことを切り替えられます\n「ストップ」で内容を確認してから保存します\n1分未満は記録されません',
+    title: '記録スタート',
+    text: '行き／帰りとやったことを選ぶとタイマーが動きます\n計測中はやったことを切り替えられます\n「記録を終了する」で内容を確認してから保存します\n1分未満は記録されません',
   },
   {
     screen: 'record',
     target: 'record.manual',
     title: 'あとから手動で記録',
-    text: '計測し忘れたときはここから時間を入力できます',
+    text: '計測し忘れたときはここから時間を入力できます\n過去の日の記録もここから追加できます',
   },
   {
     screen: 'record',
     target: 'record.today',
     title: '今日の記録',
     text: '今日つけた記録がここに出ます\n記録を長押しすると削除できます',
-  },
-  {
-    screen: 'history',
-    target: 'history.add',
-    title: '記録を追加する',
-    text: '過去の日の記録もここから追加できます',
   },
   {
     screen: 'history',

@@ -5,7 +5,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '@/components/buttons';
 import { DirectionBadge, findCategory } from '@/components/log-card';
 import { Card, FieldLabel, Note, Page } from '@/components/page';
-import { MinTouch, Palette } from '@/constants/theme';
+import { FontSize, Palette, Radius, Space } from '@/constants/theme';
 import { useCategories } from '@/lib/categories';
 import { confirmAction } from '@/lib/confirm';
 import { formatDuration, formatMonthDay, secondsToRecordMinutes, toDateKey } from '@/lib/date';
@@ -21,14 +21,13 @@ import {
 } from '@/lib/ride-timer';
 import { DIRECTION_LABEL } from '@/lib/types';
 
-const ERROR = '#C0392B';
 const pad = (n: number) => String(n).padStart(2, '0');
 const hhmm = (ms: number) => {
   const d = new Date(ms);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-/** ストップ後の確認画面（時間・メモを直してから保存する） */
+/** 記録終了後の確認画面（時間は計測値のまま、メモだけ入力して保存する） */
 export default function FinishScreen() {
   const timer = useRideTimer();
   if (!timer || timer.stoppedAt === null) {
@@ -40,18 +39,18 @@ export default function FinishScreen() {
       </Page>
     );
   }
-  // stoppedAt ごとに作り直す（計測に戻って再度ストップした場合も最新の内容になる）
+  // stoppedAt ごとに作り直す（計測に戻って再度終了した場合も最新の内容になる）
   return <FinishForm key={timer.stoppedAt} timer={timer} stoppedAt={timer.stoppedAt} />;
 }
 
-type Row = { segment: RideSegment; measured: number; minutesText: string; memo: string };
+type Row = { segment: RideSegment; measured: number; memo: string };
 
 function FinishForm({ timer, stoppedAt }: { timer: RideTimer; stoppedAt: number }) {
   const categories = useCategories();
   const [rows, setRows] = useState<Row[]>(() =>
     rideSegments(timer, stoppedAt).map((segment) => {
       const measured = secondsToRecordMinutes(elapsedSeconds(segment.startedAt, segment.endedAt));
-      return { segment, measured, minutesText: String(measured), memo: '' };
+      return { segment, measured, memo: '' };
     }),
   );
 
@@ -59,14 +58,8 @@ function FinishForm({ timer, stoppedAt }: { timer: RideTimer; stoppedAt: number 
     setRows((rs) => rs.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   // 1 分未満の区間は保存しない
-  const parsed = rows.map((r) => {
-    const text = r.minutesText.trim();
-    const n = /^\d+$/.test(text) ? Number(text) : NaN;
-    return { ...r, minutes: n };
-  });
-  const savable = parsed.filter((r) => r.measured >= 1);
-  const invalid = savable.some((r) => !Number.isFinite(r.minutes) || r.minutes < 1);
-  const total = savable.reduce((s, r) => s + (Number.isFinite(r.minutes) ? r.minutes : 0), 0);
+  const savable = rows.filter((r) => r.measured >= 1);
+  const total = savable.reduce((s, r) => s + r.measured, 0);
 
   const save = () => {
     if (savable.length === 0) {
@@ -74,10 +67,9 @@ function FinishForm({ timer, stoppedAt }: { timer: RideTimer; stoppedAt: number 
       router.back();
       return;
     }
-    if (invalid) return;
     saveRide(
       timer,
-      savable.map((r) => ({ segment: r.segment, minutes: r.minutes, memo: r.memo })),
+      savable.map((r) => ({ segment: r.segment, minutes: r.measured, memo: r.memo })),
     );
     router.back();
   };
@@ -95,15 +87,14 @@ function FinishForm({ timer, stoppedAt }: { timer: RideTimer; stoppedAt: number 
 
   return (
     <Page
-      eyebrow={formatMonthDay(toDateKey(new Date(timer.current.startedAt)))}
+      date={formatMonthDay(toDateKey(new Date(timer.segments[0]?.startedAt ?? timer.current.startedAt)))}
       title="保存前の確認"
       showBack
       footer={
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: Space.md }}>
           <Button
             label={savable.length === 0 ? '記録せずに終了' : `この内容で保存（${formatDuration(total)}）`}
             onPress={save}
-            disabled={invalid}
           />
           <View style={styles.subActions}>
             <Button
@@ -125,10 +116,9 @@ function FinishForm({ timer, stoppedAt }: { timer: RideTimer; stoppedAt: number 
         <Text style={styles.dirText}>{DIRECTION_LABEL[timer.direction]}の記録</Text>
       </View>
 
-      {parsed.map((r, i) => {
+      {rows.map((r, i) => {
         const category = findCategory(categories, r.segment.categoryId);
         const tooShort = r.measured < 1;
-        const bad = !tooShort && (!Number.isFinite(r.minutes) || r.minutes < 1);
         return (
           <Card key={r.segment.startedAt} style={[styles.card, tooShort && { opacity: 0.55 }]}>
             <View style={styles.head}>
@@ -146,21 +136,10 @@ function FinishForm({ timer, stoppedAt }: { timer: RideTimer; stoppedAt: number 
                 <View style={styles.minutesRow}>
                   <FieldLabel>時間（分）</FieldLabel>
                   <View style={styles.minutesBox}>
-                    <TextInput
-                      value={r.minutesText}
-                      onChangeText={(t) => update(i, { minutesText: t })}
-                      keyboardType="number-pad"
-                      maxLength={3}
-                      accessibilityLabel={`${category.name}の時間（分）`}
-                      style={[styles.minutesInput, bad && { color: ERROR }]}
-                    />
+                    <Text style={styles.minutesValue}>{r.measured}</Text>
                     <Text style={styles.unit}>分</Text>
                   </View>
                 </View>
-                {r.minutes !== r.measured && !bad && (
-                  <Text style={styles.measured}>計測した時間：{formatDuration(r.measured)}</Text>
-                )}
-                {bad && <Text style={styles.error}>1以上の数字を入力してください</Text>}
                 <TextInput
                   value={r.memo}
                   onChangeText={(t) => update(i, { memo: t })}
@@ -182,44 +161,31 @@ function FinishForm({ timer, stoppedAt }: { timer: RideTimer; stoppedAt: number 
 }
 
 const styles = StyleSheet.create({
-  empty: { fontSize: 14, color: Palette.textSub, textAlign: 'center', paddingVertical: 16 },
-  subActions: { flexDirection: 'row', gap: 12 },
-  dirRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dirText: { fontSize: 15, fontWeight: '700', color: Palette.text },
-  card: { gap: 10 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  empty: { fontSize: FontSize.callout, color: Palette.textSub, textAlign: 'center', paddingVertical: Space.lg },
+  subActions: { flexDirection: 'row', gap: Space.md },
+  dirRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  dirText: { fontSize: FontSize.body, fontWeight: '700', color: Palette.text },
+  card: { gap: Space.md },
+  head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  name: { flex: 1, fontSize: 16, fontWeight: '800', color: Palette.text },
-  range: { fontSize: 13, color: Palette.textSub, fontVariant: ['tabular-nums'] },
-  short: { fontSize: 13, color: Palette.textSub },
+  name: { flex: 1, fontSize: FontSize.body, fontWeight: '800', color: Palette.text },
+  range: { fontSize: FontSize.footnote, color: Palette.textSub, fontVariant: ['tabular-nums'] },
+  short: { fontSize: FontSize.footnote, color: Palette.textSub },
   minutesRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  minutesBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Palette.surfaceMuted,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    minHeight: MinTouch,
-  },
-  minutesInput: {
-    minWidth: 56,
-    fontSize: 24,
+  minutesBox: { flexDirection: 'row', alignItems: 'baseline', gap: Space.sm },
+  minutesValue: {
+    fontSize: FontSize.title2,
     fontWeight: '800',
     color: Palette.text,
-    textAlign: 'right',
     fontVariant: ['tabular-nums'],
-    padding: 0,
   },
-  unit: { fontSize: 14, fontWeight: '700', color: Palette.textSub },
-  measured: { fontSize: 12, color: Palette.textSub, textAlign: 'right' },
-  error: { fontSize: 12, fontWeight: '700', color: ERROR, textAlign: 'right' },
+  unit: { fontSize: FontSize.callout, fontWeight: '700', color: Palette.textSub },
   memo: {
     minHeight: 64,
     backgroundColor: Palette.surfaceMuted,
-    borderRadius: 12,
-    padding: 12,
-    fontSize: 15,
+    borderRadius: Radius.md,
+    padding: Space.md,
+    fontSize: FontSize.body,
     color: Palette.text,
     textAlignVertical: 'top',
   },

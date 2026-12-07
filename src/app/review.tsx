@@ -1,8 +1,7 @@
-import { router } from 'expo-router';
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { IconButton } from '@/components/buttons';
 import { ChartLegend, StackedBarChart } from '@/components/charts';
 import { GoalProgressList } from '@/components/goal-progress';
 import { Icon } from '@/components/icon';
@@ -10,7 +9,7 @@ import { DirectionBadge, findCategory } from '@/components/log-card';
 import { Card, Page } from '@/components/page';
 import { Segmented } from '@/components/segmented';
 import { TourTarget } from '@/components/tour';
-import { MinTouch, Palette } from '@/constants/theme';
+import { FontSize, MinTouch, Palette, Radius, Space } from '@/constants/theme';
 import { DELETED_CATEGORY, DELETED_CATEGORY_ID, useCategories } from '@/lib/categories';
 import { formatDuration, fromDateKey, todayKey } from '@/lib/date';
 import { goalProgress, useGoalSettings } from '@/lib/goals';
@@ -112,14 +111,15 @@ export default function ReviewScreen() {
       title="振り返り"
       tour="review"
       right={
-        <IconButton
-          icon="square.grid.2x2"
-          fallback="▦"
-          label="カテゴリー編集"
-          onPress={() => router.navigate('/categories')}
+        <Image
+          source={require('@/assets/images/character-review.png')}
+          style={styles.character}
+          contentFit="contain"
+          accessible={false}
+          pointerEvents="none"
         />
       }>
-      <TourTarget id="review.period">
+      <TourTarget id="review.period" style={styles.periodTabs}>
         <Segmented options={PERIODS} value={period} onChange={changePeriod} />
       </TourTarget>
 
@@ -129,7 +129,9 @@ export default function ReviewScreen() {
           label={period === 'week' ? '前の週' : '前の月'}
           onPress={() => move(-1)}
         />
-        <Text style={styles.range}>{rangeLabel}</Text>
+        <Text style={styles.range} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+          {rangeLabel}
+        </Text>
         <NavButton
           dir="next"
           label={period === 'week' ? '次の週' : '次の月'}
@@ -181,11 +183,11 @@ export default function ReviewScreen() {
             </Card>
 
             <Card style={styles.totalCard}>
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1, gap: Space.xxs }}>
                 <Text style={styles.meta}>通学時間の合計</Text>
                 <Text style={styles.total}>{formatDuration(summary.total)}</Text>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 2 }}>
+              <View style={{ alignItems: 'flex-end', gap: Space.xxs }}>
                 <Text style={styles.meta}>記録</Text>
                 <Text style={styles.count}>
                   {summary.count}
@@ -279,39 +281,50 @@ function NavButton({
 }
 
 const styles = StyleSheet.create({
-  nav: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -4 },
+  // 382x512 の透過PNG。記録画面と同じ高さ112。上下を負のマージンで食い込ませ、見出しの高さを変えない（文字の間に隙間を作らない）
+  character: { width: 84, height: 112, marginTop: -16, marginBottom: -46 },
+  // キャラクターの下端（見出しから 46 はみ出す）と重ならないよう、期間タブ以下を下げる
+  periodTabs: { marginTop: 30 },
+  nav: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: -4 },
   navButton: {
     width: MinTouch,
     height: MinTouch,
-    borderRadius: 14,
+    borderRadius: Radius.lg,
     backgroundColor: Palette.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   chartHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  unit: { fontSize: 11, color: Palette.textFaint },
-  chartEmpty: { fontSize: 13, color: Palette.textSub, textAlign: 'center' },
-  summaryTop: { gap: 16 },
-  range: { flex: 1, fontSize: 15, fontWeight: '700', color: Palette.text, textAlign: 'center' },
-  empty: { fontSize: 14, color: Palette.textSub, textAlign: 'center', paddingVertical: 16 },
-  highlight: { alignItems: 'center', gap: 4, paddingVertical: 20 },
-  highlightLead: { fontSize: 13, fontWeight: '600', color: Palette.textSub },
-  highlightName: { fontSize: 26, fontWeight: '800', color: Palette.primary, textAlign: 'center' },
-  highlightSub: { fontSize: 13, color: Palette.textSub },
+  unit: { fontSize: FontSize.micro, color: Palette.textFaint },
+  chartEmpty: { fontSize: FontSize.footnote, color: Palette.textSub, textAlign: 'center' },
+  summaryTop: { gap: Space.lg },
+  range: {
+    flex: 1,
+    fontSize: FontSize.title3,
+    fontWeight: '700',
+    color: Palette.text,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
+  empty: { fontSize: FontSize.callout, color: Palette.textSub, textAlign: 'center', paddingVertical: Space.lg },
+  highlight: { alignItems: 'center', gap: Space.xs, paddingVertical: Space.xl },
+  highlightLead: { fontSize: FontSize.footnote, fontWeight: '600', color: Palette.textSub },
+  highlightName: { fontSize: FontSize.title2, fontWeight: '800', color: Palette.primary, textAlign: 'center' },
+  highlightSub: { fontSize: FontSize.footnote, color: Palette.textSub },
   totalCard: { flexDirection: 'row', alignItems: 'flex-end' },
-  meta: { fontSize: 12, color: Palette.textSub },
-  total: { fontSize: 28, fontWeight: '800', color: Palette.text },
-  count: { fontSize: 22, fontWeight: '800', color: Palette.text },
-  countUnit: { fontSize: 14, fontWeight: '700' },
-  card: { gap: 14 },
-  cardTitle: { fontSize: 16, fontWeight: '800', color: Palette.text },
-  catRow: { gap: 6 },
-  catHeader: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  catName: { flex: 1, fontSize: 14, fontWeight: '700', color: Palette.text },
-  catValue: { fontSize: 14, fontWeight: '800', color: Palette.text },
-  catPercent: { fontSize: 12, fontWeight: '600', color: Palette.textSub },
+  meta: { fontSize: FontSize.caption, color: Palette.textSub },
+  total: { fontSize: FontSize.title1, fontWeight: '800', color: Palette.text },
+  count: { fontSize: FontSize.title2, fontWeight: '800', color: Palette.text },
+  countUnit: { fontSize: FontSize.callout, fontWeight: '700' },
+  card: { gap: Space.lg },
+  cardTitle: { fontSize: FontSize.body, fontWeight: '800', color: Palette.text },
+  catRow: { gap: Space.sm },
+  catHeader: { flexDirection: 'row', alignItems: 'baseline', gap: Space.sm },
+  catName: { flex: 1, fontSize: FontSize.callout, fontWeight: '700', color: Palette.text },
+  catValue: { fontSize: FontSize.callout, fontWeight: '800', color: Palette.text },
+  catPercent: { fontSize: FontSize.caption, fontWeight: '600', color: Palette.textSub },
   track: { height: 10, borderRadius: 5, backgroundColor: Palette.surfaceMuted, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 5 },
-  dirRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 32 },
-  dirLabel: { flex: 1, fontSize: 14, color: Palette.text },
+  dirRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 32 },
+  dirLabel: { flex: 1, fontSize: FontSize.callout, color: Palette.text },
 });

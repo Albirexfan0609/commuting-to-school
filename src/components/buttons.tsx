@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon } from '@/components/icon';
-import { MinTouch, Palette } from '@/constants/theme';
+import { FontSize, MinTouch, Palette, Radius, Space } from '@/constants/theme';
 
 type ButtonProps = {
   label: string;
@@ -90,34 +90,34 @@ export function RowButton({
 const styles = StyleSheet.create({
   button: {
     minHeight: 56,
-    borderRadius: 16,
-    paddingHorizontal: 20,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Space.xl,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: Space.sm,
   },
   primary: { backgroundColor: Palette.primary },
   primaryPressed: { backgroundColor: Palette.primaryPressed },
   secondary: { backgroundColor: Palette.surface },
   secondaryPressed: { backgroundColor: Palette.surfaceMuted },
   disabled: { opacity: 0.4 },
-  label: { fontSize: 16, fontWeight: '700' },
+  label: { fontSize: FontSize.body, fontWeight: '700' },
   iconButton: {
     width: MinTouch,
     height: MinTouch,
-    borderRadius: 14,
+    borderRadius: Radius.lg,
     backgroundColor: Palette.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   row: {
     minHeight: 56,
-    borderRadius: 16,
+    borderRadius: Radius.lg,
     backgroundColor: Palette.surface,
-    paddingHorizontal: 16,
+    paddingHorizontal: Space.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: Space.md,
   },
 });

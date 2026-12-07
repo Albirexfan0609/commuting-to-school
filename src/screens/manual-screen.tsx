@@ -8,10 +8,11 @@ import { Icon } from '@/components/icon';
 import { findCategory } from '@/components/log-card';
 import { Card, FieldLabel, Page } from '@/components/page';
 import { Segmented } from '@/components/segmented';
-import { MinTouch, Palette } from '@/constants/theme';
-import { addDays, formatFullDate, todayKey } from '@/lib/date';
+import { FontSize, MinTouch, Palette, Radius, Space } from '@/constants/theme';
+import { addDays, formatFullDate, formatMonthDay, fromDateKey, todayKey } from '@/lib/date';
 import { useCategories } from '@/lib/categories';
-import { addLog } from '@/lib/logs';
+import { confirmAction } from '@/lib/confirm';
+import { addLog, findOverlappingLogs, useLogs } from '@/lib/logs';
 import { DIRECTION_OPTIONS, type Direction } from '@/lib/types';
 
 type InputMode = 'range' | 'duration';
@@ -32,6 +33,7 @@ function toMinutes(hhmm: string): number | null {
 
 export default function ManualScreen() {
   const categories = useCategories();
+  const logs = useLogs();
   const params = useLocalSearchParams<{ direction?: Direction }>();
   const [direction, setDirection] = useState<Direction>(params.direction ?? 'to_school');
   const today = todayKey();
@@ -52,24 +54,44 @@ export default function ManualScreen() {
       ? s !== null && e !== null && e > s
         ? e - s
         : null
-      : Number(duration) > 0
-        ? Math.round(Number(duration))
+      : /^\d+$/.test(duration.trim()) && Number(duration) >= 1
+        ? Number(duration)
         : null;
 
   const save = () => {
     if (minutes === null) return;
     const pad = (n: number) => String(n).padStart(2, '0');
     const hhmm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-    addLog({
-      date,
-      direction,
-      categoryId: category.id,
-      startTime: mode === 'range' && s !== null ? hhmm(s) : undefined,
-      endTime: mode === 'range' && e !== null ? hhmm(e) : undefined,
-      durationMinutes: minutes,
-      memo: memo.trim(),
-    });
-    router.back();
+    const startTime = mode === 'range' && s !== null ? hhmm(s) : undefined;
+    const endTime = mode === 'range' && e !== null ? hhmm(e) : undefined;
+    const commit = () => {
+      addLog({
+        date,
+        direction,
+        categoryId: category.id,
+        startTime,
+        endTime,
+        durationMinutes: minutes,
+        memo: memo.trim(),
+      });
+      router.back();
+    };
+
+    // 時刻を入れた場合だけ、同じ日の記録との重なりを確認する（入力ミスに気づけるように）
+    const overlaps = startTime && endTime ? findOverlappingLogs(logs, date, startTime, endTime) : [];
+    if (overlaps.length === 0) {
+      commit();
+      return;
+    }
+    const list = overlaps
+      .map((l) => `・${l.startTime}〜${l.endTime}「${findCategory(categories, l.categoryId).name}」`)
+      .join('\n');
+    confirmAction(
+      '時間が重なっている記録があります',
+      `${list}\nと重なっています。このまま保存しますか？\n（保存すると、両方の時間が合計に入ります）`,
+      'このまま保存',
+      commit,
+    );
   };
 
   return (
@@ -85,11 +107,20 @@ export default function ManualScreen() {
         <View style={styles.dateRow}>
           <DateArrow dir="left" onPress={() => setDate((d) => addDays(d, -1))} />
           <View style={styles.dateCenter}>
-            <Text style={styles.value}>{formatFullDate(date)}</Text>
+            {/* 年は小さく、月日は大きく（大きくしても 1 行に収まるように分ける） */}
+            <Text style={styles.year}>{fromDateKey(date).getFullYear()}年</Text>
+            <Text
+              style={styles.dateText}
+              accessibilityLabel={formatFullDate(date)}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}>
+              {formatMonthDay(date)}
+            </Text>
             {date === today ? (
               <Text style={styles.todayTag}>今日</Text>
             ) : (
-              <Pressable hitSlop={8} onPress={() => setDate(today)}>
+              <Pressable hitSlop={16} onPress={() => setDate(today)}>
                 <Text style={styles.link}>今日に戻す</Text>
               </Pressable>
             )}
@@ -115,6 +146,7 @@ export default function ManualScreen() {
           <CategoryChips
             categories={categories}
             value={categoryId}
+            background={Palette.bg}
             onChange={(id) => {
               setCategoryId(id);
               setPickingCategory(false);
@@ -219,27 +251,35 @@ function TimeBox({
 }
 
 const styles = StyleSheet.create({
-  field: { gap: 8 },
+  field: { gap: Space.sm },
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 56,
-    borderRadius: 16,
+    minHeight: 72,
+    borderRadius: Radius.lg,
     backgroundColor: Palette.surface,
-    paddingHorizontal: 4,
+    paddingHorizontal: Space.xs,
+    paddingVertical: Space.sm,
   },
-  dateCenter: { flex: 1, alignItems: 'center', gap: 2 },
-  todayTag: { fontSize: 12, fontWeight: '700', color: Palette.primary },
+  dateCenter: { flex: 1, alignItems: 'center', gap: Space.xxs },
+  year: { fontSize: FontSize.caption, color: Palette.textSub, fontVariant: ['tabular-nums'] },
+  dateText: {
+    fontSize: FontSize.title3,
+    fontWeight: '700',
+    color: Palette.text,
+    fontVariant: ['tabular-nums'],
+  },
+  todayTag: { fontSize: FontSize.caption, fontWeight: '700', color: Palette.primary },
   arrow: { width: MinTouch, height: MinTouch, alignItems: 'center', justifyContent: 'center' },
-  value: { fontSize: 16, fontWeight: '600', color: Palette.text },
-  categoryRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  value: { fontSize: FontSize.body, fontWeight: '600', color: Palette.text },
+  categoryRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  link: { fontSize: 13, fontWeight: '700', color: Palette.primary },
-  timeRow: { flexDirection: 'row', gap: 12 },
-  timeBox: { gap: 2, paddingVertical: 12 },
-  timeLabel: { fontSize: 12, color: Palette.textSub },
+  link: { fontSize: FontSize.footnote, fontWeight: '700', color: Palette.primary },
+  timeRow: { flexDirection: 'row', gap: Space.md },
+  timeBox: { gap: Space.xxs, paddingVertical: Space.md },
+  timeLabel: { fontSize: FontSize.caption, color: Palette.textSub },
   timeInput: {
-    fontSize: 32,
+    fontSize: FontSize.display,
     fontWeight: '800',
     color: Palette.text,
     minHeight: MinTouch,
@@ -247,14 +287,14 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  total: { fontSize: 20, fontWeight: '800', color: Palette.primary },
+  total: { fontSize: FontSize.title3, fontWeight: '800', color: Palette.primary },
   memo: {
     minHeight: 88,
     backgroundColor: Palette.surface,
-    borderRadius: 16,
-    padding: 16,
-    paddingTop: 14,
-    fontSize: 15,
+    borderRadius: Radius.lg,
+    padding: Space.lg,
+    paddingTop: Space.lg,
+    fontSize: FontSize.body,
     color: Palette.text,
     textAlignVertical: 'top',
   },

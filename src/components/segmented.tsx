@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MinTouch, Palette } from '@/constants/theme';
+import { FontSize, MinTouch, Palette, Radius, Shadow, Space } from '@/constants/theme';
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -38,27 +38,24 @@ const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
     backgroundColor: Palette.surfaceMuted,
-    borderRadius: 14,
-    padding: 4,
-    gap: 4,
+    borderRadius: Radius.lg,
+    padding: Space.xs,
+    gap: Space.xs,
   },
   item: {
     flex: 1,
     minHeight: MinTouch - 4,
-    borderRadius: 11,
+    borderRadius: Radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: Space.sm,
   },
   itemSelected: {
     backgroundColor: Palette.surface,
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
+    ...Shadow.raised,
   },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.primary },
-  label: { fontSize: 15, fontWeight: '600', color: Palette.textSub },
+  label: { fontSize: FontSize.body, fontWeight: '600', color: Palette.textSub },
   labelSelected: { color: Palette.primary, fontWeight: '700' },
 });

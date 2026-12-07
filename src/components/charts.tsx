@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
-import { Palette } from '@/constants/theme';
+import { FontSize, Palette, Space, useResolveColor } from '@/constants/theme';
 
 type Slice = { key: string; value: number; color: string };
 
@@ -24,6 +24,7 @@ export function DonutChart({
   // 隣り合う区間の間にすき間を入れる（1 区間だけなら不要）
   const gap = slices.length > 1 ? 3 : 0;
 
+  const resolve = useResolveColor();
   let offset = 0;
   return (
     <View style={{ width: size, height: size, alignSelf: 'center' }}>
@@ -33,7 +34,7 @@ export function DonutChart({
             cx={size / 2}
             cy={size / 2}
             r={r}
-            stroke={Palette.surfaceMuted}
+            stroke={resolve(Palette.surfaceMuted)}
             strokeWidth={thickness}
             fill="none"
           />
@@ -79,6 +80,7 @@ export function ProgressRing({
   const r = (size - thickness) / 2;
   const circumference = 2 * Math.PI * r;
   const p = Math.min(Math.max(progress, 0), 1);
+  const resolve = useResolveColor();
   return (
     <View style={{ width: size, height: size, alignSelf: 'center' }}>
       <Svg width={size} height={size}>
@@ -87,7 +89,7 @@ export function ProgressRing({
             cx={size / 2}
             cy={size / 2}
             r={r}
-            stroke={Palette.surfaceMuted}
+            stroke={resolve(Palette.surfaceMuted)}
             strokeWidth={thickness}
             fill="none"
           />
@@ -95,7 +97,7 @@ export function ProgressRing({
             cx={size / 2}
             cy={size / 2}
             r={r}
-            stroke={Palette.primary}
+            stroke={resolve(Palette.primary)}
             strokeWidth={thickness}
             strokeLinecap="round"
             strokeDasharray={`${circumference * p} ${circumference}`}
@@ -155,7 +157,7 @@ export function BarChart({
                   <View
                     style={[
                       styles.bar,
-                      { height: h, backgroundColor: active ? Palette.primary : '#BFD9C9' },
+                      { height: h, backgroundColor: active ? Palette.primary : Palette.barMuted },
                     ]}
                   />
                 </View>
@@ -281,9 +283,9 @@ export function ChartLegend({ series }: { series: StackSeries[] }) {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  barRoot: { flexDirection: 'row', gap: 6 },
+  barRoot: { flexDirection: 'row', gap: Space.sm },
   axis: { justifyContent: 'space-between', marginTop: -6, marginBottom: -6 },
-  axisLabel: { fontSize: 10, color: Palette.textFaint, textAlign: 'right', minWidth: 20 },
+  axisLabel: { fontSize: FontSize.micro, color: Palette.textFaint, textAlign: 'right', minWidth: 20 },
   grid: {
     position: 'absolute',
     left: 0,
@@ -299,9 +301,9 @@ const styles = StyleSheet.create({
   },
   barCol: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   bar: { width: '62%', maxWidth: 28, borderTopLeftRadius: 8, borderTopRightRadius: 8 },
-  value: { fontSize: 11, fontWeight: '700', color: Palette.textSub, marginBottom: 2 },
-  labels: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 6 },
-  label: { flex: 1, textAlign: 'center', fontSize: 11, color: Palette.textSub },
+  value: { fontSize: FontSize.micro, fontWeight: '700', color: Palette.textSub, marginBottom: Space.xxs },
+  labels: { flexDirection: 'row', justifyContent: 'space-around', marginTop: Space.sm },
+  label: { flex: 1, textAlign: 'center', fontSize: FontSize.caption, color: Palette.textSub },
   labelActive: { color: Palette.primary, fontWeight: '800' },
   stack: {
     width: '62%',
@@ -311,8 +313,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 8,
     overflow: 'hidden',
   },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, rowGap: 8 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.md, rowGap: Space.sm },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   legendDot: { width: 10, height: 10, borderRadius: 3 },
-  legendText: { fontSize: 12, color: Palette.textSub },
+  legendText: { fontSize: FontSize.caption, color: Palette.textSub },
 });

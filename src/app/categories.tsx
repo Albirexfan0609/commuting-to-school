@@ -1,10 +1,11 @@
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/buttons';
 import { ColorPicker } from '@/components/color-picker';
 import { Card, FieldLabel, Page, SectionTitle } from '@/components/page';
-import { CategoryColors, MinTouch, Palette } from '@/constants/theme';
+import { CategoryColors, FontSize, MinTouch, Palette, Radius, Space } from '@/constants/theme';
 import {
   addCategory,
   findCategory,
@@ -65,6 +66,15 @@ export default function CategoriesScreen() {
     <Page
       eyebrow="自分に合った過ごし方を"
       title="カテゴリー"
+      right={
+        <Image
+          source={require('@/assets/images/character-categories.png')}
+          style={styles.character}
+          contentFit="contain"
+          accessible={false}
+          pointerEvents="none"
+        />
+      }
       footer={
         <Button
           label={editingId ? '変更を保存' : 'カテゴリーを追加'}
@@ -96,7 +106,7 @@ export default function CategoriesScreen() {
       <SectionTitle
         right={
           editingId ? (
-            <Pressable hitSlop={12} onPress={reset}>
+            <Pressable hitSlop={16} onPress={reset}>
               <Text style={styles.link}>キャンセル</Text>
             </Pressable>
           ) : undefined
@@ -116,13 +126,6 @@ export default function CategoriesScreen() {
         />
         <FieldLabel>表示カラー</FieldLabel>
         <ColorPicker value={color} onChange={setColor} />
-        <View style={styles.preview}>
-          <View style={[styles.swatch, { backgroundColor: color }]} />
-          <Text style={styles.previewName} numberOfLines={1}>
-            {name.trim() || 'カテゴリー名'}
-          </Text>
-          <Text style={styles.previewHex}>{color}</Text>
-        </View>
         {editingId && categories.length > 1 && (
           <Pressable onPress={remove} style={styles.delete}>
             <Text style={styles.deleteText}>このカテゴリーを削除</Text>
@@ -134,31 +137,30 @@ export default function CategoriesScreen() {
 }
 
 const styles = StyleSheet.create({
-  lead: { fontSize: 13, color: Palette.textSub, marginTop: -8 },
-  list: { padding: 0, gap: 0, overflow: 'hidden' },
+  lead: { fontSize: FontSize.footnote, color: Palette.textSub, marginTop: -8 },
+  // 396x512 の透過PNG。記録・振り返り・履歴と同じ高さ112・同じ位置（見出しの高さは変えない）
+  character: { width: 87, height: 112, marginTop: -16, marginBottom: -46 },
+  // キャラクターの下端（見出しから 46 はみ出す）がカードの上端にかからないよう少しだけ下げる
+  list: { padding: 0, gap: 0, overflow: 'hidden', marginTop: 6 },
   item: {
     minHeight: 56,
-    paddingHorizontal: 16,
+    paddingHorizontal: Space.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: Space.md,
   },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Palette.border },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  name: { flex: 1, fontSize: 16, fontWeight: '700', color: Palette.text },
-  link: { fontSize: 13, fontWeight: '700', color: Palette.primary },
+  name: { flex: 1, fontSize: FontSize.body, fontWeight: '700', color: Palette.text },
+  link: { fontSize: FontSize.footnote, fontWeight: '700', color: Palette.primary },
   input: {
     minHeight: MinTouch,
     backgroundColor: Palette.bg,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    fontSize: 16,
+    borderRadius: Radius.md,
+    paddingHorizontal: Space.lg,
+    fontSize: FontSize.body,
     color: Palette.text,
   },
-  preview: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  swatch: { width: 32, height: 32, borderRadius: 16 },
-  previewName: { flex: 1, fontSize: 15, fontWeight: '700', color: Palette.text },
-  previewHex: { fontSize: 13, color: Palette.textSub, fontVariant: ['tabular-nums'] },
   delete: { minHeight: MinTouch, alignItems: 'center', justifyContent: 'center' },
-  deleteText: { fontSize: 14, fontWeight: '700', color: '#C0392B' },
+  deleteText: { fontSize: FontSize.callout, fontWeight: '700', color: Palette.danger },
 });

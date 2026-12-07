@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Card } from '@/components/page';
 import { Switch } from '@/components/switch';
-import { MinTouch, Palette } from '@/constants/theme';
+import { FontSize, MinTouch, Palette, Radius, Space } from '@/constants/theme';
 import { findCategory, useCategories } from '@/lib/categories';
 import { formatDuration } from '@/lib/date';
 import { setStreakWeekdaysOnly, setWeeklyGoal, useGoalSettings } from '@/lib/goals';
@@ -120,7 +120,7 @@ export function StreakSettings() {
   return (
     <Card>
       <View style={styles.switchRow}>
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: Space.xxs }}>
           <Text style={styles.cardTitle}>平日のみ数える</Text>
           <Text style={styles.sub}>
             オンにすると土日は数えず、記録がなくても連続が途切れません
@@ -129,7 +129,7 @@ export function StreakSettings() {
         <Switch
           value={streakWeekdaysOnly}
           onValueChange={setStreakWeekdaysOnly}
-          trackColor={{ true: Palette.primary, false: Palette.surfaceMuted }}
+          trackColor={{ true: Palette.primary, false: Palette.border }}
         />
       </View>
     </Card>
@@ -169,18 +169,18 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Palette.border },
   item: {
     minHeight: 56,
-    paddingHorizontal: 16,
+    paddingHorizontal: Space.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: Space.md,
   },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  name: { flex: 1, fontSize: 16, fontWeight: '700', color: Palette.text },
-  value: { fontSize: 14, fontWeight: '800', color: Palette.text },
-  unset: { fontSize: 13, color: Palette.textFaint },
-  link: { fontSize: 13, fontWeight: '700', color: Palette.primary, minWidth: 48, textAlign: 'right' },
-  editor: { paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4, gap: 12 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  name: { flex: 1, fontSize: FontSize.body, fontWeight: '700', color: Palette.text },
+  value: { fontSize: FontSize.callout, fontWeight: '800', color: Palette.text },
+  unset: { fontSize: FontSize.footnote, color: Palette.textFaint },
+  link: { fontSize: FontSize.footnote, fontWeight: '700', color: Palette.primary, minWidth: 48, textAlign: 'right' },
+  editor: { paddingHorizontal: Space.lg, paddingBottom: Space.lg, paddingTop: Space.xs, gap: Space.md },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   stepButton: {
     width: MinTouch,
     height: MinTouch,
@@ -189,21 +189,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepText: { fontSize: 22, fontWeight: '800', color: Palette.primary },
-  draftLabel: { fontSize: 11, color: Palette.textSub },
-  draft: { fontSize: 24, fontWeight: '800', color: Palette.text, fontVariant: ['tabular-nums'] },
-  actions: { flexDirection: 'row', gap: 8, justifyContent: 'flex-end' },
+  stepText: { fontSize: FontSize.title2, fontWeight: '800', color: Palette.primary },
+  draftLabel: { fontSize: FontSize.micro, color: Palette.textSub },
+  draft: { fontSize: FontSize.title2, fontWeight: '800', color: Palette.text, fontVariant: ['tabular-nums'] },
+  actions: { flexDirection: 'row', gap: Space.sm, justifyContent: 'flex-end' },
   action: {
     minHeight: 44,
-    paddingHorizontal: 16,
-    borderRadius: 12,
+    paddingHorizontal: Space.lg,
+    borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   save: { backgroundColor: Palette.primary },
-  saveText: { fontSize: 14, fontWeight: '700', color: Palette.onPrimary },
-  deleteText: { fontSize: 14, fontWeight: '700', color: '#C0392B' },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  cardTitle: { fontSize: 15, fontWeight: '800', color: Palette.text },
-  sub: { fontSize: 12, color: Palette.textSub },
+  saveText: { fontSize: FontSize.callout, fontWeight: '700', color: Palette.onPrimary },
+  deleteText: { fontSize: FontSize.callout, fontWeight: '700', color: Palette.danger },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 44 },
+  cardTitle: { fontSize: FontSize.body, fontWeight: '800', color: Palette.text },
+  sub: { fontSize: FontSize.caption, color: Palette.textSub },
 });

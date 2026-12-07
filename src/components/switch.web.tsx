@@ -17,8 +17,8 @@ const transition = {
 /** Web 用：iPhone の UISwitch に近い見た目のスイッチ */
 export function Switch({ value, onValueChange, disabled, trackColor, style }: SwitchProps) {
   const on = !!value;
-  const trackOn = (trackColor?.true as string | undefined) ?? '#34C759';
-  const trackOff = '#E9E9EA';
+  const trackOn = (trackColor?.true as string | undefined) ?? Palette.primary;
+  const trackOff = Palette.border;
   return (
     <Pressable
       accessibilityRole="switch"
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     width: THUMB,
     height: THUMB,
     borderRadius: THUMB / 2,
-    backgroundColor: Palette.surface,
+    backgroundColor: Palette.highlight,
     boxShadow: '0px 3px 8px rgba(0,0,0,0.15), 0px 3px 1px rgba(0,0,0,0.06)',
   },
 });

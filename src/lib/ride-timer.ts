@@ -26,11 +26,11 @@ export type RideSegment = {
 
 export type RideTimer = {
   direction: Direction;
-  /** 区切り済みの区間（保存はストップ後の確認画面でまとめて行う） */
+  /** 区切り済みの区間（保存は記録終了後の確認画面でまとめて行う） */
   segments: RideSegment[];
   /** いま計測中の区間 */
   current: { categoryId: string; startedAt: number };
-  /** ストップを押した時刻。null なら計測中、値があれば保存前の確認待ち */
+  /** 「記録を終了する」を押した時刻。null なら計測中、値があれば保存前の確認待ち */
   stoppedAt: number | null;
 };
 
@@ -150,7 +150,7 @@ export function switchRideCategory(categoryId: string) {
   });
 }
 
-/** ストップ（保存前の確認待ちにする） */
+/** 記録を終了する（保存前の確認待ちにする） */
 export function stopRide() {
   const t = getTimer();
   if (!t || t.stoppedAt !== null) return;
@@ -169,14 +169,14 @@ export function discardRide() {
   setTimer(null);
 }
 
-/** ストップ時点までの全区間（区切り済み＋最後の区間） */
+/** 記録終了時点までの全区間（区切り済み＋最後の区間） */
 export function rideSegments(t: RideTimer, now: number): RideSegment[] {
   return [...t.segments, { ...t.current, endedAt: t.stoppedAt ?? now }];
 }
 
 export type RideDraft = {
   segment: RideSegment;
-  /** 保存する分数（確認画面で修正できる） */
+  /** 保存する分数（計測した時間を分に切り捨てたもの） */
   minutes: number;
   memo: string;
 };
@@ -193,7 +193,7 @@ export function saveRide(t: RideTimer, drafts: RideDraft[]): number {
   for (const d of drafts) {
     if (!Number.isFinite(d.minutes) || d.minutes < 1) continue;
     const start = new Date(d.segment.startedAt);
-    // 時間を修正した場合も開始時刻は変えず、終了時刻を合わせる
+    // 終了時刻は開始時刻＋保存する分数にそろえる（切り捨てた秒の分だけ早くなる）
     const end = new Date(d.segment.startedAt + d.minutes * 60_000);
     const log = addLog({
       date: toDateKey(start),

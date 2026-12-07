@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BottomTabInset, MaxContentWidth, MinTouch, Palette } from '@/constants/theme';
+import { BottomTabInset, FontSize, MaxContentWidth, MinTouch, Palette, Radius, Shadow, Space } from '@/constants/theme';
 import {
   TOUR_STEPS,
   endTour,
@@ -26,7 +26,6 @@ import {
 type Rect = { x: number; y: number; width: number; height: number };
 
 const PAD = 6; // 囲みの余白
-const DIM = 'rgba(15, 22, 19, 0.62)';
 const BUBBLE_SPACE = 190; // 吹き出しを置くのに必要な高さの目安
 
 /** チュートリアルで説明したい部品を囲む */
@@ -221,42 +220,38 @@ function Overlay({ index, scrollBy }: { index: number; scrollBy: (dy: number) =>
 
 const styles = StyleSheet.create({
   root: { ...StyleSheet.absoluteFill, zIndex: 100 },
-  dim: { position: 'absolute', backgroundColor: DIM },
+  dim: { position: 'absolute', backgroundColor: Palette.scrim },
   ring: {
     position: 'absolute',
-    borderRadius: 16,
+    borderRadius: Radius.lg,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: Palette.highlight,
   },
   bubbleWrap: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   bubble: {
     width: '100%',
     maxWidth: Math.min(MaxContentWidth, 480),
     backgroundColor: Palette.surface,
-    borderRadius: 18,
-    padding: 16,
-    gap: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
+    borderRadius: Radius.xl,
+    padding: Space.lg,
+    gap: Space.sm,
+    ...Shadow.overlay,
   },
-  counter: { fontSize: 12, fontWeight: '700', color: Palette.primary },
-  title: { fontSize: 17, fontWeight: '800', color: Palette.text },
-  text: { fontSize: 14, lineHeight: 21, color: Palette.textSub },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-  textBtn: { minHeight: MinTouch, justifyContent: 'center', paddingHorizontal: 8 },
-  skip: { fontSize: 14, fontWeight: '700', color: Palette.textSub },
-  back: { fontSize: 14, fontWeight: '700', color: Palette.primary },
+  counter: { fontSize: FontSize.caption, fontWeight: '700', color: Palette.primary },
+  title: { fontSize: FontSize.headline, fontWeight: '800', color: Palette.text },
+  text: { fontSize: FontSize.callout, lineHeight: 22, color: Palette.textSub },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: Space.sm },
+  textBtn: { minHeight: MinTouch, justifyContent: 'center', paddingHorizontal: Space.sm },
+  skip: { fontSize: FontSize.callout, fontWeight: '700', color: Palette.textSub },
+  back: { fontSize: FontSize.callout, fontWeight: '700', color: Palette.primary },
   next: {
     minHeight: MinTouch,
     minWidth: 88,
-    paddingHorizontal: 20,
-    borderRadius: 14,
+    paddingHorizontal: Space.xl,
+    borderRadius: Radius.lg,
     backgroundColor: Palette.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  nextText: { fontSize: 15, fontWeight: '700', color: Palette.onPrimary },
+  nextText: { fontSize: FontSize.body, fontWeight: '700', color: Palette.onPrimary },
 });

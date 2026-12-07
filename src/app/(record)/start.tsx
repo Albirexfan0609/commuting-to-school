@@ -8,13 +8,13 @@ import { ColorPicker } from '@/components/color-picker';
 import { Icon } from '@/components/icon';
 import { Card, FieldLabel, Note, Page } from '@/components/page';
 import { Segmented } from '@/components/segmented';
-import { CategoryColors, MinTouch, Palette } from '@/constants/theme';
+import { CategoryColors, FontSize, MinTouch, Palette, Radius, Space } from '@/constants/theme';
 import { addCategory, useCategories } from '@/lib/categories';
 import { formatMonthDay, todayKey } from '@/lib/date';
 import { startRide } from '@/lib/ride-timer';
 import { DIRECTION_OPTIONS, type Direction } from '@/lib/types';
 
-/** 「通学スタート」を押したあとに、行き／帰りとやったことを選ぶ画面 */
+/** 「記録スタート」を押したあとに、行き／帰りとやったことを選ぶ画面 */
 export default function StartScreen() {
   const categories = useCategories();
   const params = useLocalSearchParams<{ direction?: Direction }>();
@@ -51,8 +51,8 @@ export default function StartScreen() {
 
   return (
     <Page
-      eyebrow={formatMonthDay(todayKey())}
-      title="通学スタート"
+      date={formatMonthDay(todayKey())}
+      title="記録スタート"
       showBack
       footer={
         <Button
@@ -77,7 +77,7 @@ export default function StartScreen() {
           <View style={styles.form}>
             <View style={styles.formHead}>
               <Text style={styles.formTitle}>新しいカテゴリー</Text>
-              <Pressable hitSlop={12} onPress={closeCreate}>
+              <Pressable hitSlop={16} onPress={closeCreate}>
                 <Text style={styles.link}>キャンセル</Text>
               </Pressable>
             </View>
@@ -95,12 +95,6 @@ export default function StartScreen() {
             />
             <FieldLabel>表示カラー</FieldLabel>
             <ColorPicker value={newColor} onChange={setNewColor} />
-            <View style={styles.preview}>
-              <View style={[styles.swatch, { backgroundColor: newColor }]} />
-              <Text style={styles.previewName} numberOfLines={1}>
-                {newName.trim() || 'カテゴリー名'}
-              </Text>
-            </View>
             <Button
               variant="secondary"
               label="追加して選ぶ"
@@ -116,8 +110,14 @@ export default function StartScreen() {
             accessibilityRole="button"
             onPress={() => setCreating(true)}
             style={({ pressed }) => [styles.newButton, pressed && { opacity: 0.6 }]}>
-            <Icon name="plus" size={14} color={Palette.primary} fallback="+" />
-            <Text style={styles.link}>カテゴリーを新しく作る</Text>
+            {/* 狭い画面で折り返すときも 1 文字だけ落ちないよう、言葉の切れ目（「＋カテゴリーを／新しく作る」）でだけ折り返す */}
+            <View style={styles.newLabel}>
+              <View style={styles.newLabelHead}>
+                <Icon name="plus" size={14} color={Palette.primary} fallback="+" />
+                <Text style={styles.link}>カテゴリーを</Text>
+              </View>
+              <Text style={styles.link}>新しく作る</Text>
+            </View>
           </Pressable>
         )}
       </Card>
@@ -128,38 +128,45 @@ export default function StartScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 10 },
-  hint: { fontSize: 12, color: Palette.textSub },
-  link: { fontSize: 14, fontWeight: '700', color: Palette.primary },
+  card: { gap: Space.md },
+  hint: { fontSize: FontSize.caption, color: Palette.textSub },
+  link: { fontSize: FontSize.callout, fontWeight: '700', color: Palette.primary },
   newButton: {
     minHeight: MinTouch,
+    paddingHorizontal: Space.lg,
+    paddingVertical: Space.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    borderRadius: 14,
+    gap: Space.sm,
+    borderRadius: Radius.lg,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: Palette.primary,
   },
+  newLabel: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  newLabelHead: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   form: {
-    gap: 10,
+    gap: Space.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Palette.border,
-    paddingTop: 12,
+    paddingTop: Space.md,
   },
   formHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  formTitle: { fontSize: 15, fontWeight: '800', color: Palette.text },
+  formTitle: { fontSize: FontSize.body, fontWeight: '800', color: Palette.text },
   input: {
     minHeight: MinTouch,
     backgroundColor: Palette.bg,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    fontSize: 16,
+    borderRadius: Radius.md,
+    paddingHorizontal: Space.lg,
+    fontSize: FontSize.body,
     color: Palette.text,
   },
-  preview: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  swatch: { width: 28, height: 28, borderRadius: 14 },
-  previewName: { flex: 1, fontSize: 15, fontWeight: '700', color: Palette.text },
   addButton: { backgroundColor: Palette.primarySoft },
 });

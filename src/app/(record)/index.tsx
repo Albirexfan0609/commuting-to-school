@@ -1,14 +1,15 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { IconButton, RowButton } from '@/components/buttons';
+import { RowButton } from '@/components/buttons';
 import { GoalProgressList, StreakSummary } from '@/components/goal-progress';
 import { Icon } from '@/components/icon';
 import { TodayLogRow } from '@/components/log-card';
 import { Card, Note, Page, SectionTitle } from '@/components/page';
 import { RideCard } from '@/components/ride-card';
 import { TourTarget } from '@/components/tour';
-import { Palette } from '@/constants/theme';
+import { FontSize, Palette, Space } from '@/constants/theme';
 import { useCategories } from '@/lib/categories';
 import { formatMonthDay, todayKey } from '@/lib/date';
 import { computeStreak, goalProgress, useGoalSettings } from '@/lib/goals';
@@ -33,16 +34,17 @@ export default function RecordHome() {
     <Page
       eyebrow="通学を自分の時間に"
       title="記録"
-      tour="record"
-      right={
-        <IconButton
-          icon="square.grid.2x2"
-          fallback="▦"
-          label="カテゴリー編集"
-          onPress={() => router.navigate('/categories')}
+      tour="record">
+      <View style={styles.dateRow}>
+        <Text style={styles.date}>{formatMonthDay(today)}</Text>
+        <Image
+          source={require('@/assets/images/character.png')}
+          style={styles.character}
+          contentFit="contain"
+          accessible={false}
+          pointerEvents="none"
         />
-      }>
-      <Text style={styles.date}>{formatMonthDay(today)}</Text>
+      </View>
 
       <Card>
         <StreakSummary streak={streak} />
@@ -110,12 +112,27 @@ export default function RecordHome() {
 }
 
 const styles = StyleSheet.create({
-  date: { fontSize: 13, color: Palette.textSub, marginTop: -8 },
-  manualRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  manualText: { fontSize: 15, fontWeight: '700', color: Palette.primary },
-  manualHint: { fontSize: 12, color: Palette.textSub, marginTop: 2, marginLeft: 22 },
-  todaySection: { gap: 16 },
-  goalHint: { fontSize: 12, color: Palette.textSub, marginTop: 2 },
-  hint: { fontSize: 11, color: Palette.textFaint, textAlign: 'right' },
-  empty: { fontSize: 14, color: Palette.textSub, textAlign: 'center', paddingVertical: 8 },
+  // 日付は画面タイトルより一段小さく、本文より大きく
+  date: {
+    fontSize: FontSize.title3,
+    fontWeight: '700',
+    color: Palette.textSub,
+    fontVariant: ['tabular-nums'],
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginTop: -Space.sm,
+  },
+  // 512x409 の横長の透過PNG。他画面のキャラクター（約 88x112 の縦長）と見た目の大きさ（面積）を揃えて 111x89
+  // 上下を負のマージンで食い込ませ、行の高さを日付の高さに保つ（タイトルとの間に隙間を作らない）
+  character: { width: 111, height: 89, marginTop: -65, marginBottom: 4 },
+  manualRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  manualText: { fontSize: FontSize.body, fontWeight: '700', color: Palette.primary },
+  manualHint: { fontSize: FontSize.caption, color: Palette.textSub, marginTop: Space.xxs, marginLeft: Space.xxl },
+  todaySection: { gap: Space.lg },
+  goalHint: { fontSize: FontSize.caption, color: Palette.textSub, marginTop: Space.xxs },
+  hint: { fontSize: FontSize.micro, color: Palette.textFaint, textAlign: 'right' },
+  empty: { fontSize: FontSize.callout, color: Palette.textSub, textAlign: 'center', paddingVertical: Space.sm },
 });

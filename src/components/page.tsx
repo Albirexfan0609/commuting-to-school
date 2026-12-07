@@ -13,14 +13,17 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FitText } from '@/components/fit-text';
 import { Icon } from '@/components/icon';
 import { TourOverlay } from '@/components/tour';
-import { BottomTabInset, MaxContentWidth, MinTouch, Palette } from '@/constants/theme';
+import { BottomTabInset, FontSize, MaxContentWidth, MinTouch, Palette, Radius, Shadow, Space } from '@/constants/theme';
 import type { TourScreen } from '@/lib/tour';
 
 type PageProps = {
   /** タイトル上の小さな一言 */
   eyebrow?: string;
+  /** タイトル上に出す日付（eyebrow より大きく表示する） */
+  date?: string;
   title: string;
   /** 戻るボタンを出す（Stack の子画面） */
   showBack?: boolean;
@@ -34,7 +37,7 @@ type PageProps = {
 };
 
 /** モック共通の画面レイアウト：小見出し＋大見出し＋スクロール本文＋下部固定ボタン */
-export function Page({ eyebrow, title, showBack, right, children, footer, tour }: PageProps) {
+export function Page({ eyebrow, date, title, showBack, right, children, footer, tour }: PageProps) {
   const insets = useSafeAreaInsets();
   // Web は下タブが本文の外（下）にあるので、タブ分の余白はいらない
   const bottomInset = Platform.OS === 'web' ? 0 : insets.bottom + BottomTabInset;
@@ -74,8 +77,15 @@ export function Page({ eyebrow, title, showBack, right, children, footer, tour }
               </Pressable>
             )}
             <View style={{ flex: 1 }}>
-              {eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>}
-              <Text style={styles.title}>{title}</Text>
+              {date ? (
+                <Text style={styles.date}>{date}</Text>
+              ) : (
+                eyebrow && <Text style={styles.eyebrow}>{eyebrow}</Text>
+              )}
+              {/* 狭い画面でも 1 行に収める（入りきらないときだけ少し小さくする） */}
+              <FitText fontSize={FontSize.title1} minFontSize={FontSize.title3} style={styles.title}>
+                {title}
+              </FitText>
             </View>
             {right}
           </View>
@@ -123,27 +133,43 @@ export function Note({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Palette.bg },
-  content: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 16 },
-  inner: { width: '100%', maxWidth: MaxContentWidth, gap: 16 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MinTouch },
+  content: { flexGrow: 1, alignItems: 'center', paddingHorizontal: Space.lg },
+  inner: { width: '100%', maxWidth: MaxContentWidth, gap: Space.lg },
+  header: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, minHeight: MinTouch },
   back: {
-    width: 36,
+    width: MinTouch,
     height: MinTouch,
     marginLeft: -8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  eyebrow: { fontSize: 12, color: Palette.textSub, fontWeight: '500' },
-  title: { fontSize: 28, fontWeight: '800', color: Palette.text, letterSpacing: 0.5 },
-  card: { backgroundColor: Palette.surface, borderRadius: 20, padding: 16, gap: 12 },
+  eyebrow: { fontSize: FontSize.caption, color: Palette.textSub, fontWeight: '500' },
+  // 日付は画面タイトルより一段小さく、本文より大きく
+  date: {
+    fontSize: FontSize.title3,
+    fontWeight: '700',
+    color: Palette.textSub,
+    fontVariant: ['tabular-nums'],
+  },
+  title: { fontWeight: '800', color: Palette.text, letterSpacing: 0.5 },
+  card: {
+    backgroundColor: Palette.surface,
+    borderRadius: Radius.xl,
+    padding: Space.lg,
+    gap: Space.md,
+    // 明るい背景でもカードの輪郭がわかるように、細い線と薄い影を付ける
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Palette.border,
+    ...Shadow.card,
+  },
   cardMuted: { backgroundColor: Palette.surfaceMuted },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitle: { fontSize: 18, fontWeight: '800', color: Palette.text },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: Palette.textSub },
-  note: { fontSize: 12, color: Palette.textSub, textAlign: 'center' },
+  sectionTitle: { fontSize: FontSize.headline, fontWeight: '800', color: Palette.text },
+  fieldLabel: { fontSize: FontSize.footnote, fontWeight: '600', color: Palette.textSub },
+  note: { fontSize: FontSize.caption, color: Palette.textSub, textAlign: 'center' },
   footer: {
-    paddingTop: 12,
-    paddingHorizontal: 16,
+    paddingTop: Space.md,
+    paddingHorizontal: Space.lg,
     alignItems: 'center',
     backgroundColor: Palette.bg,
   },

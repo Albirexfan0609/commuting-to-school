@@ -1,13 +1,11 @@
-import { router } from 'expo-router';
+import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { IconButton, RowButton } from '@/components/buttons';
-import { Icon } from '@/components/icon';
 import { HistoryLogRow } from '@/components/log-card';
 import { Card, Note, Page } from '@/components/page';
 import { TourTarget } from '@/components/tour';
-import { Palette } from '@/constants/theme';
+import { FontSize, Palette, Space } from '@/constants/theme';
 import { useCategories } from '@/lib/categories';
 import { formatDuration, formatMonthDay, todayKey } from '@/lib/date';
 import { compareWithinDay, confirmDeleteLog, useLogs } from '@/lib/logs';
@@ -43,24 +41,16 @@ export default function HistoryScreen() {
       title="履歴"
       tour="history"
       right={
-        <IconButton
-          icon="square.grid.2x2"
-          fallback="▦"
-          label="カテゴリー編集"
-          onPress={() => router.navigate('/categories')}
+        <Image
+          source={require('@/assets/images/character-history.png')}
+          style={styles.character}
+          contentFit="contain"
+          accessible={false}
+          pointerEvents="none"
         />
       }>
-      <TourTarget id="history.add">
-        <RowButton onPress={() => router.push('/history-manual')}>
-          <View style={styles.addRow}>
-            <Icon name="plus" size={14} color={Palette.primary} fallback="+" />
-            <Text style={styles.addText}>記録を手動で追加</Text>
-          </View>
-        </RowButton>
-      </TourTarget>
-
       {days.length === 0 ? (
-        <TourTarget id="history.list">
+        <TourTarget id="history.list" style={styles.belowCharacter}>
           <Card>
             <Text style={styles.empty}>まだ記録がありません</Text>
           </Card>
@@ -70,7 +60,9 @@ export default function HistoryScreen() {
           <DayWrap key={day.date} first={i === 0}>
             <View style={styles.dayHeader}>
               <View style={styles.dayTitleRow}>
-                <Text style={styles.dayTitle}>{formatMonthDay(day.date)}</Text>
+                <Text style={styles.dayTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {formatMonthDay(day.date)}
+                </Text>
                 {day.date === today && <Text style={styles.today}>今日</Text>}
               </View>
               <Text style={styles.dayTotal}>合計 {formatDuration(day.total)}</Text>
@@ -99,7 +91,7 @@ export default function HistoryScreen() {
 /** 1 日分のまとまり。いちばん上の日はチュートリアルで説明する対象にする */
 function DayWrap({ first, children }: { first: boolean; children: ReactNode }) {
   return first ? (
-    <TourTarget id="history.list" style={styles.day}>
+    <TourTarget id="history.list" style={[styles.day, styles.firstDay]}>
       {children}
     </TourTarget>
   ) : (
@@ -108,15 +100,26 @@ function DayWrap({ first, children }: { first: boolean; children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  addText: { fontSize: 15, fontWeight: '700', color: Palette.primary },
-  day: { gap: 8 },
-  dayHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  dayTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dayTitle: { fontSize: 16, fontWeight: '800', color: Palette.text },
-  today: { fontSize: 12, fontWeight: '700', color: Palette.primary },
-  dayTotal: { fontSize: 14, fontWeight: '700', color: Palette.textSub },
+  // 391x512 の透過PNG。記録・振り返りと同じ高さ112・同じ位置（振り返りと同じ負のマージン）
+  character: { width: 86, height: 112, marginTop: -16, marginBottom: -46 },
+  // 空表示のカードは横幅いっぱいなので、キャラクターの下端（見出しから 46 はみ出す）と重ならないよう下げる
+  belowCharacter: { marginTop: 30 },
+  // 最初の日の見出し（日付・合計）は左寄せでキャラクターと重ならないので、見出し「履歴」に詰める
+  firstDay: { marginTop: 0 },
+  day: { gap: Space.sm, marginTop: Space.sm },
+  dayHeader: { gap: Space.xxs },
+  dayTitleRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  // 日付の見出しは大きく太く（ひと目で日の区切りがわかるように）
+  dayTitle: {
+    fontSize: FontSize.title3,
+    fontWeight: '800',
+    color: Palette.text,
+    fontVariant: ['tabular-nums'],
+    flexShrink: 1,
+  },
+  today: { fontSize: FontSize.footnote, fontWeight: '700', color: Palette.primary },
+  dayTotal: { fontSize: FontSize.callout, fontWeight: '600', color: Palette.textSub, fontVariant: ['tabular-nums'] },
   dayCard: { padding: 0, gap: 0, overflow: 'hidden' },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: Palette.border, marginLeft: 16 },
-  empty: { fontSize: 14, color: Palette.textSub, textAlign: 'center', paddingVertical: 16 },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: Palette.border, marginLeft: Space.lg },
+  empty: { fontSize: FontSize.callout, color: Palette.textSub, textAlign: 'center', paddingVertical: Space.lg },
 });

@@ -81,6 +81,27 @@ export function confirmDeleteLog(log: CommuteLog) {
   );
 }
 
+/**
+ * 同じ日の記録のうち、start〜end（HH:mm）と時間が重なるもの。
+ * 時刻のない記録（所要時間だけで入力したもの）は判定できないので対象外。
+ * ちょうど接している（08:30 終了と 08:30 開始）だけなら重なりとしない。
+ */
+export function findOverlappingLogs(
+  logs: readonly CommuteLog[],
+  date: string,
+  start: string,
+  end: string,
+): CommuteLog[] {
+  return logs
+    .filter((l) => {
+      if (l.date !== date || !l.startTime || !l.endTime) return false;
+      // 日付をまたいだ計測（終了が開始より前）は、その日の終わりまでとして扱う
+      const lEnd = l.endTime > l.startTime ? l.endTime : '24:00';
+      return l.startTime < end && start < lEnd;
+    })
+    .sort(compareWithinDay);
+}
+
 /** 1 日の中での並び順：登校 → 下校、同じ向きなら開始時刻順 */
 export function compareWithinDay(a: CommuteLog, b: CommuteLog): number {
   if (a.direction !== b.direction) return a.direction === 'to_school' ? -1 : 1;

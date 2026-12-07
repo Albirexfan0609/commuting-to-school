@@ -5,7 +5,7 @@ import { Button } from '@/components/buttons';
 import { CategoryChips } from '@/components/category-chips';
 import { DirectionBadge, findCategory } from '@/components/log-card';
 import { Card } from '@/components/page';
-import { Palette } from '@/constants/theme';
+import { FontSize, Palette, Radius, Space } from '@/constants/theme';
 import { useCategories } from '@/lib/categories';
 import { formatElapsed } from '@/lib/date';
 import {
@@ -36,7 +36,7 @@ export function RideCard() {
         <Text style={styles.title}>これからの通学何をしよう？</Text>
         <Text style={styles.caption}>行き／帰りとやったことを選んで計測をはじめます</Text>
         <Button
-          label="通学スタート"
+          label="記録スタート"
           icon="play.fill"
           iconFallback="▶"
           onPress={() => router.push('/start')}
@@ -89,22 +89,23 @@ export function RideCard() {
         <Text style={styles.nowTime}>{formatElapsed(currentSec)}</Text>
       </View>
 
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: Space.sm }}>
         <Text style={styles.label}>やったことを切り替える</Text>
         <CategoryChips
           categories={categories}
           value={ride.current.categoryId}
           onChange={switchRideCategory}
+          background={Palette.surfaceMuted}
         />
         {ride.segments.length > 0 && (
           <Text style={styles.caption}>
-            区切った記録：{ride.segments.length}件（ストップ後にまとめて確認します）
+            区切った記録：{ride.segments.length}件（記録を終了した後にまとめて確認します）
           </Text>
         )}
       </View>
 
       <Button
-        label="ストップ"
+        label="記録を終了する"
         icon="stop.fill"
         iconFallback="■"
         onPress={stop}
@@ -115,26 +116,26 @@ export function RideCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 20, gap: 16 },
-  title: { fontSize: 18, fontWeight: '800', color: Palette.text },
-  caption: { fontSize: 12, color: Palette.textSub },
-  label: { fontSize: 13, fontWeight: '600', color: Palette.textSub },
-  bigButton: { minHeight: 72, borderRadius: 20 },
+  card: { padding: Space.xl, gap: Space.lg },
+  title: { fontSize: FontSize.headline, fontWeight: '800', color: Palette.text },
+  caption: { fontSize: FontSize.caption, color: Palette.textSub },
+  label: { fontSize: FontSize.footnote, fontWeight: '600', color: Palette.textSub },
+  bigButton: { minHeight: 72, borderRadius: Radius.xl },
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   status: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Space.sm,
     backgroundColor: Palette.primarySoft,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.sm,
+    borderRadius: Radius.pill,
   },
   statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Palette.primary },
-  statusText: { fontSize: 12, fontWeight: '700', color: Palette.primary },
-  clockBox: { alignItems: 'center', gap: 4 },
+  statusText: { fontSize: FontSize.caption, fontWeight: '700', color: Palette.primary },
+  clockBox: { alignItems: 'center', gap: Space.xs },
   clock: {
-    fontSize: 64,
+    fontSize: FontSize.giant,
     fontWeight: '800',
     color: Palette.text,
     fontVariant: ['tabular-nums'],
@@ -143,13 +144,13 @@ const styles = StyleSheet.create({
   nowRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Space.sm,
     backgroundColor: Palette.surface,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Space.lg,
+    paddingVertical: Space.md,
   },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  nowName: { flex: 1, fontSize: 15, fontWeight: '700', color: Palette.text },
-  nowTime: { fontSize: 15, fontWeight: '700', color: Palette.textSub, fontVariant: ['tabular-nums'] },
+  nowName: { flex: 1, fontSize: FontSize.body, fontWeight: '700', color: Palette.text },
+  nowTime: { fontSize: FontSize.body, fontWeight: '700', color: Palette.textSub, fontVariant: ['tabular-nums'] },
 });

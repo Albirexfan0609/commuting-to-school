@@ -1,5 +1,5 @@
 import { addDays, fromDateKey, startOfWeek, toDateKey } from '@/lib/date';
-import type { Category, CommuteLog, Direction } from '@/lib/types';
+import type { CommuteLog, Direction } from '@/lib/types';
 
 export type Period = 'day' | 'week' | 'month';
 
@@ -25,65 +25,6 @@ export function shiftAnchor(period: Period, anchor: string, step: number): strin
   if (period === 'week') return addDays(anchor, step * 7);
   const d = fromDateKey(anchor);
   return toDateKey(new Date(d.getFullYear(), d.getMonth() + step, 1));
-}
-
-export function filterLogs(logs: CommuteLog[], direction: Direction, range: Range) {
-  return logs.filter(
-    (l) => l.direction === direction && l.date >= range.start && l.date <= range.end,
-  );
-}
-
-export type CategorySlice = { category: Category; minutes: number; ratio: number };
-
-/** カテゴリー別の合計と割合（多い順） */
-export function byCategory(logs: CommuteLog[], categories: Category[]): CategorySlice[] {
-  const total = logs.reduce((s, l) => s + l.durationMinutes, 0);
-  return categories
-    .map((category) => {
-      const minutes = logs
-        .filter((l) => l.categoryId === category.id)
-        .reduce((s, l) => s + l.durationMinutes, 0);
-      return { category, minutes, ratio: total ? minutes / total : 0 };
-    })
-    .filter((s) => s.minutes > 0)
-    .sort((a, b) => b.minutes - a.minutes);
-}
-
-export type Bar = { key: string; label: string; minutes: number };
-
-/** 棒グラフ用：日=カテゴリー別 / 週=曜日別 / 月=週別 の合計 */
-export function bars(period: Period, logs: CommuteLog[], range: Range, categories: Category[]): Bar[] {
-  const sum = (pred: (l: CommuteLog) => boolean) =>
-    logs.filter(pred).reduce((s, l) => s + l.durationMinutes, 0);
-
-  if (period === 'day') {
-    return categories.map((c) => ({
-      key: c.id,
-      label: c.name,
-      minutes: sum((l) => l.categoryId === c.id),
-    }));
-  }
-  if (period === 'week') {
-    const labels = ['月', '火', '水', '木', '金', '土', '日'];
-    return labels.map((label, i) => {
-      const date = addDays(range.start, i);
-      return { key: date, label, minutes: sum((l) => l.date === date) };
-    });
-  }
-  const result: Bar[] = [];
-  let weekStart = range.start;
-  for (let i = 1; weekStart <= range.end; i++) {
-    const from = weekStart;
-    const to = addDays(startOfWeek(weekStart), 6);
-    result.push({ key: from, label: `${i}週`, minutes: sum((l) => l.date >= from && l.date <= to) });
-    weekStart = addDays(to, 1);
-  }
-  return result;
-}
-
-/** 記録のある日数 */
-export function countDays(logs: CommuteLog[]) {
-  return new Set(logs.map((l) => l.date)).size;
 }
 
 export type CategoryTotal = { categoryId: string; minutes: number; ratio: number };

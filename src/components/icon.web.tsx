@@ -1,11 +1,13 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import semiBold from 'expo-symbols/androidWeights/semiBold';
-import { Text } from 'react-native';
+import { Text, type ColorValue } from 'react-native';
+
+import { useResolveColor } from '@/constants/theme';
 
 type Props = {
   name: SymbolViewProps['name'];
   size?: number;
-  color: string;
+  color: ColorValue;
   weight?: SymbolViewProps['weight'];
   /** 対応するアイコンが無いときの代替文字 */
   fallback?: string;
@@ -37,6 +39,7 @@ const WEB_SYMBOLS: Record<string, WebSymbol> = {
 export function Icon({ name, size = 20, color, fallback = '•' }: Props) {
   const sf = typeof name === 'string' ? name : name.ios;
   const web = typeof name === 'object' && name.web ? name.web : sf ? WEB_SYMBOLS[sf] : undefined;
+  const tint = useResolveColor()(color);
   const fallbackNode = (
     <Text style={{ color, fontSize: size * 0.8, lineHeight: size }}>{fallback}</Text>
   );
@@ -45,7 +48,7 @@ export function Icon({ name, size = 20, color, fallback = '•' }: Props) {
     <SymbolView
       name={{ web }}
       size={size}
-      tintColor={color}
+      tintColor={tint}
       weight={WEIGHT}
       style={{ width: size, height: size }}
       fallback={fallbackNode}
