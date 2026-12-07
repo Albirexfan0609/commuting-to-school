@@ -16,8 +16,8 @@ const APPEAR_MS = 1800;
 /** 出てくる部品どうしの時間差（ミリ秒） */
 const POP_STAGGER_MS = 400;
 /** シィズ君がふわふわ上下する幅（px）と、上がる（下がる）のにかける時間（ミリ秒） */
-const BOB_HEIGHT = 6;
-const BOB_HALF_MS = 1600;
+const BOB_HEIGHT = 14;
+const BOB_HALF_MS = 600;
 
 /** 吹き出しのセリフ（アプリを開くたびに 1 つをランダムに選ぶ）。
  *  長いものは、言葉の途中で折り返さないよう改行の位置を決めておく */
