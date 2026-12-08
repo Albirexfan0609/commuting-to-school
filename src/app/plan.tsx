@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/buttons';
@@ -9,20 +9,55 @@ import { Switch } from '@/components/switch';
 import { FontSize, Palette, Space } from '@/constants/theme';
 import { showAlert } from '@/lib/confirm';
 import { addDays, formatMonthDay, todayKey } from '@/lib/date';
-
-/** 通知時刻の初期値（保存と通知は Step 3 で実装） */
-const DEFAULT_NOTIFY_TIME = '07:50';
+import { notificationsSupported } from '@/lib/notifications';
+import {
+  DEFAULT_NOTIFY_TIME,
+  isValidTime,
+  REMINDER_BODY,
+  reminderTitle,
+  savePlan,
+  useNextDayMemo,
+} from '@/lib/plan';
 
 const MAX_LENGTH = 100;
 
 export default function PlanScreen() {
   const targetDate = addDays(todayKey(), 1);
-  const [content, setContent] = useState('');
-  const [enabled, setEnabled] = useState(true);
-  const [hour, minute] = DEFAULT_NOTIFY_TIME.split(':');
+  const saved = useNextDayMemo();
+  // 保存済みのプランが明日の分なら、その内容から始める（通知の設定は前回のものを引き継ぐ）
+  const [content, setContent] = useState(() => (saved?.targetDate === targetDate ? saved.content : ''));
+  const [enabled, setEnabled] = useState(() => saved?.isNotificationEnabled ?? true);
+  const [time, setTime] = useState(() => saved?.notifyTime ?? DEFAULT_NOTIFY_TIME);
+  const [saving, setSaving] = useState(false);
+  const timeInput = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const save = () => {
-    showAlert('保存（ダミー）', '※ 保存と通知の予約は Step 3 で実装します');
+  const timeOk = isValidTime(time);
+  const notify = notificationsSupported && enabled;
+  const [hour, minute] = timeOk ? time.split(':') : ['--', '--'];
+
+  const save = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const result = await savePlan({
+        targetDate,
+        content,
+        notifyTime: time,
+        isNotificationEnabled: notify,
+      });
+      if (result === 'scheduled') {
+        showAlert('保存しました', `${formatMonthDay(targetDate)} ${Number(hour)}:${minute} に通知します`);
+      } else if (result === 'notification-denied') {
+        showAlert(
+          'プランは保存しました',
+          '通知が許可されていないため、通知は予約できませんでした。設定アプリで「通学ノート」の通知をオンにしてから、もう一度保存してください',
+        );
+      } else {
+        showAlert('保存しました');
+      }
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -38,7 +73,13 @@ export default function PlanScreen() {
           pointerEvents="none"
         />
       }
-      footer={<Button label="プランと通知を保存" onPress={save} disabled={!content.trim()} />}>
+      footer={
+        <Button
+          label={notificationsSupported ? 'プランと通知を保存' : 'プランを保存'}
+          onPress={save}
+          disabled={saving || !content.trim() || (notify && !timeOk)}
+        />
+      }>
       <Card muted style={styles.tomorrow}>
         <View style={styles.kickerRow}>
           <Text style={styles.kicker}>TOMORROW</Text>
@@ -68,44 +109,64 @@ export default function PlanScreen() {
         </Card>
       </View>
 
-      <Card>
-        <View style={styles.switchRow}>
-          <View style={{ flex: 1, gap: Space.xxs }}>
-            <Text style={styles.cardTitle}>通知でお知らせ</Text>
-            <Text style={styles.sub}>明日のこの時間に通知します</Text>
+      {/* 通知は iPhone / Android アプリだけ（Web 版では出せないので隠す） */}
+      {notificationsSupported && (
+        <Card>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1, gap: Space.xxs }}>
+              <Text style={styles.cardTitle}>通知でお知らせ</Text>
+              <Text style={styles.sub}>明日のこの時間に通知します</Text>
+            </View>
+            <Switch
+              value={enabled}
+              onValueChange={setEnabled}
+              trackColor={{ true: Palette.primary, false: Palette.border }}
+            />
           </View>
-          <Switch
-            value={enabled}
-            onValueChange={setEnabled}
-            trackColor={{ true: Palette.primary, false: Palette.border }}
-          />
-        </View>
-        <View style={styles.divider} />
-        <View style={[styles.switchRow, !enabled && { opacity: 0.4 }]}>
-          <Text style={[styles.sub, { flex: 1 }]}>通知時刻</Text>
-          <Text style={styles.time}>
-            {hour} : {minute}
-          </Text>
-          <Pressable hitSlop={16} disabled={!enabled}>
-            <Text style={styles.link}>変更</Text>
-          </Pressable>
-        </View>
-      </Card>
+          <View style={styles.divider} />
+          <View style={[styles.switchRow, !enabled && { opacity: 0.4 }]}>
+            <Text style={[styles.sub, { flex: 1 }]}>通知時刻</Text>
+            <TextInput
+              ref={timeInput}
+              value={time}
+              onChangeText={setTime}
+              editable={enabled}
+              keyboardType="numbers-and-punctuation"
+              placeholder="07:50"
+              placeholderTextColor={Palette.textFaint}
+              maxLength={5}
+              selectTextOnFocus
+              accessibilityLabel="通知時刻"
+              style={[styles.time, !timeOk && { color: Palette.danger }]}
+            />
+            <Pressable hitSlop={16} disabled={!enabled} onPress={() => timeInput.current?.focus()}>
+              <Text style={styles.link}>変更</Text>
+            </Pressable>
+          </View>
+          {enabled && !timeOk && (
+            <Text style={styles.error}>「07:50」のように 24 時間表記で入力してください</Text>
+          )}
+        </Card>
+      )}
 
-      {enabled && (
+      {notify && timeOk && (
         <Card muted style={{ gap: Space.xs }}>
           <View style={styles.previewHeader}>
             <Text style={styles.previewApp}>通学ノート</Text>
             <Text style={styles.sub}>明日 {Number(hour)}:{minute}</Text>
           </View>
           <Text style={styles.cardTitle} numberOfLines={2}>
-            今日の通学{content.trim() || '…'}
+            {reminderTitle(content.trim() || '…')}
           </Text>
-          <Text style={styles.sub}>あなたが決めた小さな一歩から</Text>
+          <Text style={styles.sub}>{REMINDER_BODY}</Text>
         </Card>
       )}
 
-      <Note>※ 初回はiOSの通知許可が必要です</Note>
+      {notificationsSupported ? (
+        <Note>※ 初めて保存するときに、通知の許可を求めます</Note>
+      ) : (
+        <Note>※ 通知はスマホのアプリ版だけの機能です</Note>
+      )}
 
       <View style={styles.section}>
         <SectionTitle>週の目標</SectionTitle>
@@ -143,7 +204,14 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: FontSize.body, fontWeight: '800', color: Palette.text },
   sub: { fontSize: FontSize.caption, color: Palette.textSub },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: Palette.border },
-  time: { fontSize: FontSize.display, fontWeight: '800', color: Palette.text, fontVariant: ['tabular-nums'] },
+  time: {
+    fontSize: FontSize.display,
+    fontWeight: '800',
+    color: Palette.text,
+    fontVariant: ['tabular-nums'],
+    padding: 0,
+  },
+  error: { fontSize: FontSize.caption, fontWeight: '700', color: Palette.danger },
   link: { fontSize: FontSize.footnote, fontWeight: '700', color: Palette.primary },
   previewHeader: { flexDirection: 'row', justifyContent: 'space-between' },
   previewApp: { fontSize: FontSize.caption, fontWeight: '800', color: Palette.primary },

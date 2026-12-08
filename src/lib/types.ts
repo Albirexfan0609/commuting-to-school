@@ -41,4 +41,6 @@ export type NextDayMemo = {
   /** HH:mm */
   notifyTime: string;
   isNotificationEnabled: boolean;
+  /** 予約した通知の ID（取り消しに使う）。予約していなければ無し */
+  notificationId?: string;
 };
